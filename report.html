@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ridgeline Weather Network – Spring Data Health Report</title>
+<style>
+  @page { size: A4 portrait; margin: 12mm 14mm; }
+  @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1e293b; line-height: 1.4; font-size: 9.2pt; max-width: 210mm; margin: auto; padding: 6mm; }
+  header { border-bottom: 2.5px solid #0f172a; padding-bottom: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-end; }
+  h1 { font-size: 14.5pt; color: #0f172a; font-weight: 700; letter-spacing: -0.02em; }
+  .meta { font-size: 8pt; color: #64748b; font-weight: 500; }
+  
+  .exec-summary { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #2563eb; border-radius: 4px; padding: 7px 11px; margin-bottom: 9px; font-size: 8.8pt; }
+  .exec-summary strong { color: #0f172a; }
+
+  h2 { font-size: 10pt; color: #0f172a; margin: 9px 0 4px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; display: flex; align-items: center; gap: 6px; }
+  h2::before { content: ""; display: inline-block; width: 3px; height: 11px; background: #2563eb; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 8.3pt; margin-bottom: 9px; }
+  th { background: #f1f5f9; color: #334155; font-weight: 600; text-align: left; padding: 4.5px 6px; border-bottom: 1.5px solid #cbd5e1; }
+  td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #fafafa; }
+
+  .badge { display: inline-block; padding: 1px 5px; border-radius: 3px; font-size: 7.2pt; font-weight: 700; text-transform: uppercase; }
+  .usable { background: #dcfce7; color: #166534; }
+  .caution { background: #fef9c3; color: #854d0e; }
+  .repair { background: #fee2e2; color: #991b1b; }
+
+  .dispatch-card { background: #fff1f2; border: 1px solid #fecdd3; border-left: 4px solid #e11d48; border-radius: 4px; padding: 7px 11px; margin-bottom: 9px; }
+  .dispatch-card h3 { color: #9f1239; font-size: 9.5pt; font-weight: 700; margin-bottom: 3px; }
+  .dispatch-card p { font-size: 8.3pt; color: #334155; margin-bottom: 4px; }
+  .dispatch-steps { margin-left: 16px; font-size: 8.3pt; color: #1e293b; }
+  .dispatch-steps li { margin-bottom: 2px; }
+
+  .station-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+  .stn-box { border: 1px solid #e2e8f0; border-radius: 4px; padding: 5px 8px; font-size: 8pt; background: #ffffff; }
+  .stn-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+  .stn-name { font-weight: 700; color: #0f172a; font-size: 8.3pt; }
+  .stn-detail { color: #475569; }
+
+  footer { border-top: 1px solid #cbd5e1; padding-top: 4px; font-size: 7pt; color: #64748b; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Ridgeline Schools Weather Network</h1>
+    <div class="meta">Spring Climate Summary Quality Audit &nbsp;|&nbsp; 8 Automated Stations (48,384 observations) &nbsp;|&nbsp; 1 Mar – 11 Apr 2025</div>
+  </div>
+  <div class="meta" style="text-align: right;">Prepared for: Network Coordinator<br>Status: Reference Dataset Audit</div>
+</header>
+
+<div class="exec-summary">
+  <strong>Executive Summary:</strong> The automated pipeline generated 18 quality flags in the reference dataset run, comprising 12 exclusions, 2 corrections, and 4 retained observations. These classifications are based on automated checks and supporting maintenance evidence, with uncertain cases explicitly qualified. <strong>Five stations (S01, S02, S03, S07, S08)</strong> are viable for climate summary ingestion with flagged records isolated or qualified. <strong>S04 and S05</strong> have qualified channels (rain blocked; humidity saturated). <strong>S06 is prioritized for technician dispatch</strong> due to an unresolved six-hour logger clock offset following battery replacement.
+</div>
+
+<h2>Question 1: Which data is good enough for the Spring Climate Summary?</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 14%;">Station</th>
+      <th style="width: 10%;">Status</th>
+      <th style="width: 38%;">Identified Data Issues</th>
+      <th style="width: 38%;">Coordinator Action / Recommendation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>S01</strong> Saddle Ridge</td>
+      <td><span class="badge usable">Usable</span></td>
+      <td>Baseline clear. Elevation 2913m pressure (~710 hPa) physically verified.</td>
+      <td>Include full 6-week record in climate calculations without adjustment.</td>
+    </tr>
+    <tr>
+      <td><strong>S02</strong> North Mesa</td>
+      <td><span class="badge caution">Adjust</span></td>
+      <td>Pressure step change (+6.5 hPa discontinuity); absolute calibration remains unverified.</td>
+      <td>Retain raw observations. Apply relative trend offset (-6.5 hPa) for local continuity; exclude from absolute cross-station comparisons.</td>
+    </tr>
+    <tr>
+      <td><strong>S03</strong> Valley Library</td>
+      <td><span class="badge caution">Filter</span></td>
+      <td>Two out-of-range spikes (85°C), two isolated pulses (-40°C); 80.0h temp lockup at 6.5°C.</td>
+      <td>Exclude the 4 spike records and the 18–21 Mar frozen block (481 readings). Remaining 90% of data is fully valid.</td>
+    </tr>
+    <tr>
+      <td><strong>S04</strong> Foothills Garden</td>
+      <td><span class="badge caution">Partial</span></td>
+      <td>Clogged funnel until 2 Apr cleaning; suspected artificial rainfall flush (33.4 mm across three consecutive 10-min readings spanning 30-min accumulation).</td>
+      <td><strong>Exclude all rainfall before 2 Apr</strong> and the flush event. Keep temperature, but qualify with potential microclimate warm bias from painted fence.</td>
+    </tr>
+    <tr>
+      <td><strong>S05</strong> Eastside Rec</td>
+      <td><span class="badge caution">Adjust</span></td>
+      <td>Sensor drift reaching 105% during 3.5d rain saturation; GPS position discrepancy of 20.5 km (source unresolved).</td>
+      <td>Cap RH at 100.0% for climate metrics while preserving raw values. Keep GPS coordinates as primary operational fix; verify metadata on site.</td>
+    </tr>
+    <tr>
+      <td><strong>S06</strong> South Hills Fire</td>
+      <td><span class="badge repair">Action</span></td>
+      <td>GPS-derived clock offset of −6.0 hours (MDT logging); backward jump of 5.8h and timestamp collision on 36 overlapping records.</td>
+      <td>Evaluation timeline uses a +6.0-hour adjustment applied only to post-reboot records; original logger timestamps remain unchanged for traceability. Exclude overlapping collision records. Nighttime GHI anomalies resolve on corrected timeline.</td>
+    </tr>
+    <tr>
+      <td><strong>S07</strong> Riverbend Farm</td>
+      <td><span class="badge caution">Qualified</span></td>
+      <td>Wind-speed distribution shift following sensor replacement; calibration unverified (mean dropped from 10.9 to 2.5 km/h).</td>
+      <td>Keep wind observations as real data, but qualify series discontinuity. Do not average pre- and post-swap wind speeds directly.</td>
+    </tr>
+    <tr>
+      <td><strong>S08</strong> Plains Grange</td>
+      <td><span class="badge caution">Filter</span></td>
+      <td>35.8h transmission gap (16–18 Mar, exhausted SIM card); backward jump of 167.8h with 144 excess duplicate records (5 Apr re-appended).</td>
+      <td>Drop the duplicate 5 Apr append block (144 excess records). Accept gap as missing data (do not interpolate).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Question 2: Where to send the technician next week?</h2>
+<div class="dispatch-card">
+  <h3>DISPATCH DESTINATION: Station S06 (South Hills Fire Station)</h3>
+  <p><strong>Primary Objective:</strong> Reconfigure logger clock synchronization, restore automated GPS time discipline, and audit solar charging circuit.</p>
+  <p><strong>Field Evidence:</strong> At the end of the supplied observation period, S06 had an unresolved six-hour logger clock offset. When the battery died and was replaced on 24 March, the volunteer noted the time "looked right on the screen." The logger rebooted into local Mountain Daylight Time (UTC−6) rather than UTC. NMEA logs prove the GPS receiver maintains valid UTC, but the logger is running 6 hours behind. If the station has not subsequently been serviced, this issue should receive priority because timestamp errors compromise diurnal analysis, solar radiation interpretation, and cross-station comparisons.</p>
+  <ol class="dispatch-steps">
+    <li><strong>Step 1 (First 15 min):</strong> Connect maintenance terminal. Verify GPS receiver NMEA output against logger internal clock. Confirm the 6-hour offset.</li>
+    <li><strong>Step 2 (Next 20 min):</strong> Reconfigure logger firmware to force automatic UTC synchronization from NMEA $GPRMC sentences. Test power-cycle recovery.</li>
+    <li><strong>Step 3 (Next 15 min):</strong> Audit solar charging circuit and battery health (battery failed after cloudy week; ensure charging regulator holds float voltage).</li>
+    <li><strong>Step 4 (Final 10 min):</strong> Verify live 10-minute packet broadcast matches exact current UTC before site departure.</li>
+  </ol>
+  <p style="margin-top: 5px; font-size: 8pt; color: #475569;"><em>Why not S03 or S04?</em> S03's temperature lockup cleared spontaneously on 21 March and routine checks confirmed normal operation. S04's rain gauge was already physically cleaned on 2 April. S06 had an unresolved clock offset at record close, making it the highest operational priority.</p>
+</div>
+
+<h2>Audited Network Station Cards</h2>
+<div class="station-grid">
+  <div class="stn-box">
+    <div class="stn-header"><span class="stn-name">S01 · Saddle Ridge Hut</span><span class="badge usable">Usable</span></div>
+    <div class="stn-detail">Elev: 2913m. 0 flags. Pristine alpine record. Pressure (684–730 hPa) strictly complies with barometric elevation profile. Snow cleared 2 Mar.</div>
+  </div>
+  <div class="stn-box">
+    <div class="stn-header"><span class="stn-name">S02 · North Mesa School</span><span class="badge caution">Adjust</span></div>
+    <div class="stn-detail">Elev: 1623m. 1 flag. Uncalibrated pressure board swap at 21 Mar 17:20 UTC induced +6.5 hPa step discontinuity. Retain raw data; apply relative trend offset.</div>
+  </div>
+  <div class="stn-box">
+    <div class="stn-header"><span class="stn-name">S03 · Valley Library</span><span class="badge caution">Filter</span></div>
+    <div class="stn-detail">Elev: 1523m. 5 flags. 2 physical range excursions (85°C), 2 isolated spikes (-40°C), and 80.0h sensor lockup at 6.5°C (18–21 Mar, 481 readings). Exclude affected rows.</div>
+  </div>
+  <div class="stn-box">
+    <div class="stn-header"><span class="stn-name">S04 · Foothills Garden</span><span class="badge caution">Partial</span></div>
+    <div class="stn-detail">Elev: 1763m. 3 flags. Funnel clogged by debris/nest (exclude rain to 2 Apr). Suspected artificial 33.4mm flush flagged. Painted fence may cause microclimate warm bias.</div>
+  </div>
+  <div class="stn-box">
+    <div class="stn-header"><span class="stn-name">S05 · Eastside Rec Centre</span><span class="badge caution">Adjust</span></div>
+    <div class="stn-detail">Elev: 1644m. 2 flags. Prolonged rain saturation pushed RH to 105% (cap at 100%). GPS discrepancy of 20.5 km (source unresolved; possible coordinate typo).</div>
+  </div>
+  <div class="stn-box">
+    <div class="stn-header"><span class="stn-name">S06 · South Hills Fire</span><span class="badge repair">Action</span></div>
+    <div class="stn-detail">Elev: 1891m. 3 flags. GPS-derived clock offset of −6.0h. Backward jump of 5.8h and 36 collision records. GHI anomalies resolve on corrected timeline.</div>
+  </div>
+  <div class="stn-box">
+    <div class="stn-header"><span class="stn-name">S07 · Riverbend Farm</span><span class="badge caution">Qualified</span></div>
+    <div class="stn-detail">Elev: 1525m. 1 flag. Replacement anemometer (26 Mar) caused 77% drop in recorded wind velocity. Calibration unverified; qualify series.</div>
+  </div>
+  <div class="stn-box">
+    <div class="stn-header"><span class="stn-name">S08 · Plains Grange Hall</span><span class="badge caution">Filter</span></div>
+    <div class="stn-detail">Elev: 1437m. 3 flags. 35.8h transmission outage (16–18 Mar, SIM top-up). Backward jump of 167.8h with 144 excess duplicate records (5 Apr re-appended).</div>
+  </div>
+</div>
+
+<footer>
+  <span>Engine: Ridgeline checker.py (18 generated quality flags: 12 exclude, 2 correct, 4 keep)</span>
+  <span>Environmental Sensor Data Quality Engine · Aeron Systems</span>
+</footer>
+
+</body>
+</html>
