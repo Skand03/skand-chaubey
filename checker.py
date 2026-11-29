@@ -949,11 +949,18 @@ def main():
         for flag in all_flags:
             writer.writerow(flag)
 
-    print(f"\nAudit complete. {len(all_flags)} verified flags written to {output_path.resolve()}")
     actions = {}
     for f in all_flags:
         actions[f['action']] = actions.get(f['action'], 0) + 1
-    print(f"Summary by action: {actions}")
+
+    print(f"\nAudit complete. {len(all_flags)} flags written to {output_path.resolve()}\n")
+    print("Action Summary Breakdown:")
+    print("-------------------------")
+    print(f"  • Exclude : {actions.get('exclude', 0)}  (corrupted/glitched data removed from climate summary)")
+    print(f"  • Keep    : {actions.get('keep', 0)}   (retained real observations with documented uncertainty)")
+    print(f"  • Correct : {actions.get('correct', 0)}   (systematically rectified, e.g. clock offset / RH drift)")
+    print("-------------------------")
+    print(f"  Total     : {len(all_flags)} quality flags\n")
 
 
 if __name__ == '__main__':
