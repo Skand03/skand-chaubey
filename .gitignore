@@ -1,0 +1,15 @@
+# Data pack folders and zip archives (STRICT: Do not share or commit data)
+ridgeline_data_pack (2)/
+ridgeline_data_pack (2)
+ridgeline_data_pack (2).zip
+*.zip
+
+# Assignment brief PDF (confidential evaluation document)
+Aeron-AI-Research-Engineer-Intern-AssignmentNew.pdf
+*.pdf
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
