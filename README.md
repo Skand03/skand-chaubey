@@ -1,6 +1,6 @@
 Skand Chaubey
-skandchaubey@gmail.com
-https://youtu.be/placeholder-video-link
+skandchaubey03@gmail.com
+https://github.com/Skand03/skand-chaubey/blob/main/Weather%20Network%20Data%20Quality%20Checker.mp4
 Run: python checker.py path/to/ridgeline_data_pack
 
 # Ridgeline Schools Weather Network – Data Quality Checker
